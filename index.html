@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mind Lab: A Behavior Science Adventure</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0d0d1a;
+  color: #e8e8f4;
+  font-family: Georgia, serif;
+  min-height: 100vh;
+}
+
+#hud {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: #07070f;
+  border-bottom: 1px solid #2a2a4a;
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 999;
+}
+#hud-title { color: #a78bfa; font-size: 14px; letter-spacing: 2px; font-family: Georgia, serif; }
+#hud-right { font-size: 13px; color: #8888aa; }
+#hud-right span { color: #e8e8f4; font-weight: bold; }
+
+#progress-bar {
+  position: fixed;
+  top: 45px; left: 0;
+  height: 3px;
+  background: #a78bfa;
+  transition: width 0.5s;
+  z-index: 999;
+  width: 0%;
+}
+
+#app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 80px 20px 60px;
+}
+
+/* INTRO */
+.intro-wrap {
+  text-align: center;
+  padding: 40px 20px;
+}
+.intro-label {
+  color: #a78bfa;
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-bottom: 20px;
+  font-family: Georgia, serif;
+}
+.intro-title {
+  font-size: 52px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 16px;
+  font-family: Georgia, serif;
+}
+.intro-sub {
+  color: #8888aa;
+  font-size: 17px;
+  line-height: 1.8;
+  max-width: 520px;
+  margin: 0 auto 28px;
+}
+.pill-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.pill {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  border: 1px solid;
+  font-family: Georgia, serif;
+}
+.pill-a { color: #a78bfa; border-color: #a78bfa44; background: #a78bfa11; }
+.pill-b { color: #fbbf24; border-color: #fbbf2444; background: #fbbf2411; }
+.pill-c { color: #34d399; border-color: #34d39944; background: #34d39911; }
+.intro-note { color: #555577; font-size: 13px; margin-bottom: 30px; }
+
+/* CARD */
+.card {
+  background: #16162a;
+  border: 1px solid #2a2a4a;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.card-header {
+  background: #0f0f20;
+  padding: 18px 24px;
+  border-bottom: 1px solid #2a2a4a;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.card-icon {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.icon-lab      { background: #1e1b4b; }
+.icon-casino   { background: #3b0000; }
+.icon-gym      { background: #2d1a00; }
+.icon-social   { background: #1a0a2e; }
+.icon-school   { background: #0f2040; }
+.icon-hospital { background: #002020; }
+.icon-home     { background: #201000; }
+.icon-end      { background: #001020; }
+
+.card-location { color: #a78bfa; font-size: 11px; letter-spacing: 2px; margin-bottom: 4px; font-family: Georgia, serif; }
+.card-title { color: #ffffff; font-size: 20px; font-weight: bold; font-family: Georgia, serif; }
+
+.card-body { padding: 24px; }
+
+.story-text {
+  color: #9090b8;
+  font-size: 16px;
+  line-height: 1.9;
+  margin-bottom: 20px;
+}
+.story-text strong { color: #e8e8f4; }
+.story-text em { color: #c4b5fd; font-style: italic; }
+
+/* CONCEPT BOX */
+.concept-box {
+  background: #0f0f25;
+  border: 1px solid #3a3a6a;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+.concept-label {
+  color: #a78bfa;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: bold;
+  margin-bottom: 12px;
+  font-family: Georgia, serif;
+}
+.concept-box table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.concept-box th {
+  padding: 8px 12px;
+  background: #1e1e3a;
+  color: #c4b5fd;
+  text-align: left;
+  border: 1px solid #3a3a6a;
+  font-family: Georgia, serif;
+}
+.concept-box td {
+  padding: 8px 12px;
+  border: 1px solid #2a2a4a;
+  color: #8888aa;
+  vertical-align: top;
+}
+.concept-box td strong { color: #e8e8f4; }
+.concept-text {
+  color: #8888aa;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.concept-text strong { color: #e8e8f4; }
+
+/* CHOICES */
+.choices { display: flex; flex-direction: column; gap: 10px; }
+.choice-btn {
+  background: #0f0f20;
+  border: 1.5px solid #2a2a4a;
+  border-radius: 10px;
+  padding: 16px 20px;
+  color: #c0c0e0;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: border-color 0.15s, background 0.15s;
+  font-family: Georgia, serif;
+  line-height: 1.5;
+}
+.choice-btn:hover {
+  border-color: #a78bfa;
+  background: #1a1a35;
+}
+.choice-arrow { color: #a78bfa; flex-shrink: 0; margin-top: 2px; }
+
+/* QUIZ */
+.quiz-question {
+  color: #e8e8f4;
+  font-size: 16px;
+  line-height: 1.85;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #2a2a4a;
+  font-family: Georgia, serif;
+}
+.quiz-question strong { color: #ffffff; }
+
+.quiz-options { display: flex; flex-direction: column; gap: 10px; }
+.quiz-btn {
+  background: #0f0f20;
+  border: 1.5px solid #2a2a4a;
+  border-radius: 10px;
+  padding: 14px 18px;
+  color: #9090b8;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: all 0.15s;
+  font-family: Georgia, serif;
+  line-height: 1.5;
+}
+.quiz-btn:hover { border-color: #a78bfa; color: #e8e8f4; background: #1a1a35; }
+.quiz-btn:disabled { cursor: default; }
+.quiz-btn.correct { border-color: #34d399; background: #002a1a; color: #34d399; font-weight: bold; }
+.quiz-btn.wrong   { border-color: #f87171; background: #2a0000; color: #f87171; }
+.quiz-btn.reveal  { border-color: #34d399; background: #001a10; color: #34d39988; }
+
+.quiz-letter {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  background: #2a2a4a;
+  color: #8888aa;
+  font-size: 13px;
+  font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-family: Georgia, serif;
+}
+.quiz-btn.correct .quiz-letter { background: #34d399; color: #001a10; }
+.quiz-btn.wrong   .quiz-letter { background: #f87171; color: #2a0000; }
+.quiz-btn.reveal  .quiz-letter { background: #34d39966; color: #001a10; }
+
+/* FEEDBACK */
+.feedback {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.75;
+  display: none;
+  font-family: Georgia, serif;
+}
+.feedback.visible { display: block; }
+.feedback-correct { background: #001a10; border: 1px solid #34d39944; color: #9090b8; }
+.feedback-wrong   { background: #1a0000; border: 1px solid #f8717144; color: #9090b8; }
+.feedback strong { color: #e8e8f4; }
+.feedback em { color: #c4b5fd; font-style: italic; }
+.fb-head-correct { color: #34d399; font-weight: bold; display: block; margin-bottom: 6px; font-size: 16px; }
+.fb-head-wrong   { color: #f87171; font-weight: bold; display: block; margin-bottom: 6px; font-size: 16px; }
+
+/* BUTTONS */
+.btn-row { margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; }
+.btn-primary {
+  background: #7c6ff7;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 28px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: Georgia, serif;
+  transition: background 0.15s;
+}
+.btn-primary:hover { background: #6c5fe7; }
+.btn-retry {
+  background: transparent;
+  color: #a78bfa;
+  border: 1.5px solid #a78bfa;
+  border-radius: 10px;
+  padding: 11px 24px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: Georgia, serif;
+  transition: background 0.15s;
+}
+.btn-retry:hover { background: #1a1a35; }
+
+/* ENDING */
+.ending-top {
+  text-align: center;
+  padding: 36px 24px 20px;
+}
+.ending-emoji { font-size: 60px; margin-bottom: 12px; }
+.ending-title { font-size: 28px; font-weight: bold; color: #ffffff; margin-bottom: 8px; font-family: Georgia, serif; }
+.ending-sub { color: #8888aa; font-size: 15px; }
+
+.score-section { padding: 0 24px 20px; }
+.score-label { display: flex; justify-content: space-between; font-size: 13px; color: #6666aa; margin-bottom: 8px; }
+.score-track { height: 8px; background: #2a2a4a; border-radius: 4px; overflow: hidden; }
+.score-fill  { height: 100%; background: #a78bfa; border-radius: 4px; transition: width 1s ease 0.3s; width: 0; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 10px;
+  padding: 0 24px 20px;
+}
+.stat-box {
+  background: #0f0f20;
+  border: 1px solid #2a2a4a;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.stat-num { font-size: 26px; font-weight: bold; color: #a78bfa; font-family: Georgia, serif; }
+.stat-lbl { font-size: 11px; color: #555577; margin-top: 4px; font-family: Georgia, serif; }
+
+.path-row {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 0 24px 20px;
+}
+.path-crumb {
+  background: #2a2a4a;
+  color: #8888aa;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-family: Georgia, serif;
+}
+
+.code-box {
+  margin: 0 24px 20px;
+  padding: 18px;
+  background: #001a10;
+  border: 1px solid #34d39933;
+  border-radius: 10px;
+  text-align: center;
+}
+.code-label { color: #6688aa; font-size: 13px; margin-bottom: 10px; font-family: Georgia, serif; }
+.code-value {
+  font-family: monospace;
+  font-size: 22px;
+  font-weight: bold;
+  color: #34d399;
+  letter-spacing: 3px;
+  cursor: pointer;
+  user-select: all;
+}
+.code-hint { color: #445566; font-size: 12px; margin-top: 8px; font-family: Georgia, serif; }
+
+.ending-buttons { padding: 0 24px 28px; }
+
+@media (max-width: 600px) {
+  .intro-title { font-size: 36px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .card-body { padding: 18px; }
+}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div id="hud-title">MIND LAB</div>
+  <div id="hud-right">Score: <span id="hud-score">0</span> &nbsp;|&nbsp; Stops: <span id="hud-stops">0</span></div>
+</div>
+<div id="progress-bar"></div>
+
+<div id="app">
+  <p style="color:#555577;padding:80px 20px;text-align:center;">Loading...</p>
+</div>
+
+<script>
+
+// ================================================================
+// STATE
+// ================================================================
+var score = 0;
+var maxScore = 0;
+var retries = 0;
+var pathTaken = [];
+var currentNode = 'intro';
+var quizOptions = [];
+var quizNext = '';
+
+// ================================================================
+// NODE DATA
+// ================================================================
+var NODES = {};
+
+NODES['intro'] = { type: 'intro' };
+
+// ----------------------------------------------------------------
+// ACT 1 - THE LAB
+// ----------------------------------------------------------------
+NODES['lab_arrival'] = {
+  type: 'story',
+  icon: '🔬', iconClass: 'icon-lab',
+  location: 'HARLOW INSTITUTE — FLOOR 7',
+  title: 'The Behavior Lab',
+  progress: 5,
+  paragraphs: [
+    'The elevator opens onto a floor humming with white noise. Banks of monitors, clipboards, the faint smell of coffee. A researcher named <strong>Dr. Reyes</strong> spins around in her chair.',
+    '<em>"You\'re late. But perfect timing."</em> She slides a badge across the desk. <strong>JUNIOR RESEARCHER.</strong>',
+    '<em>"We study how behavior changes. Not why people <em>want</em> things — why they keep <em>doing</em> things. Three forces shape almost every habit, every loop you can\'t escape. Today you\'re going to see all three in action."</em>',
+    'She taps a whiteboard.'
+  ],
+  conceptLabel: 'THE THREE TYPES OF LEARNING',
+  conceptHtml: '<table><tr><th>Type</th><th>How it works</th><th>Theorist</th></tr><tr><td><strong>Operant Conditioning</strong></td><td>Behavior shaped by its <strong>consequences</strong></td><td>B.F. Skinner</td></tr><tr><td><strong>Classical Conditioning</strong></td><td>Automatic response through <strong>stimulus association</strong></td><td>Ivan Pavlov</td></tr><tr><td><strong>Observational Learning</strong></td><td>Learning by <strong>watching and imitating</strong> others</td><td>Albert Bandura</td></tr></table>',
+  next: 'lab_quiz1'
+};
+
+NODES['lab_quiz1'] = {
+  type: 'quiz',
+  icon: '🔬', iconClass: 'icon-lab',
+  location: 'HARLOW INSTITUTE — FLOOR 7',
+  title: 'First Test',
+  progress: 10,
+  question: 'Dr. Reyes points to a rat in a Skinner box. Every time it presses a lever, it gets a food pellet. The rat now presses the lever constantly.\n\nWhat type of learning is this, and what is the food pellet called?',
+  options: [
+    {
+      text: 'Classical conditioning — the food is an unconditioned stimulus',
+      correct: false,
+      head: '❌ Not quite.',
+      body: 'Classical conditioning (Pavlov) links two stimuli to produce an <strong>automatic</strong> response — like a bell making a dog salivate. Here the rat is making a voluntary choice (pressing the lever) and learning from the consequence that follows. That is operant conditioning. The food is a <strong>positive reinforcer</strong>.'
+    },
+    {
+      text: 'Operant conditioning — the food is a positive reinforcer',
+      correct: true,
+      head: '✅ Exactly right.',
+      body: 'The rat\'s voluntary behavior (lever press) produces a consequence (food) that <strong>increases</strong> the behavior. That is the core of operant conditioning. The food pellet is a <strong>positive reinforcer</strong> — "positive" means something is added, "reinforcer" means the behavior goes up.'
+    },
+    {
+      text: 'Observational learning — the rat watched another rat do it',
+      correct: false,
+      head: '❌ Not quite.',
+      body: 'Observational learning (Bandura) involves watching a model and imitating. This rat is learning from the direct consequence of its own behavior. That is <strong>operant conditioning</strong> and the food is a <strong>positive reinforcer</strong>.'
+    },
+    {
+      text: 'Operant conditioning — the food is a negative reinforcer',
+      correct: false,
+      head: '❌ Close — but check the term.',
+      body: 'You are right that it is operant conditioning! But negative reinforcement means <strong>removing</strong> something unpleasant to increase behavior (like turning off a shock). Here food is being <strong>added</strong> after the behavior — that makes it <strong>positive reinforcement</strong>.'
+    }
+  ],
+  next: 'branch_choice'
+};
+
+NODES['branch_choice'] = {
+  type: 'choice',
+  icon: '🗺️', iconClass: 'icon-lab',
+  location: 'HARLOW INSTITUTE — MISSION BOARD',
+  title: 'Where Does the Real World Take You?',
+  progress: 15,
+  paragraphs: [
+    'Dr. Reyes wheels over a corkboard covered in case files. <em>"Operant conditioning is not just rats in boxes. It is in casinos, gyms, schools, hospitals, and your phone. Pick a case file."</em>',
+    'Each path leads somewhere different — and teaches a different piece of the puzzle.'
+  ],
+  choices: [
+    { text: '🎰  The Casino Floor — schedules of reinforcement and why gambling is so hard to quit', next: 'casino_intro', tag: 'Casino' },
+    { text: '🏋️  The Gym — shaping, successive approximations, and coaching behavior', next: 'gym_intro', tag: 'Gym' },
+    { text: '📱  Social Media HQ — variable rewards, dopamine loops, and tech design', next: 'social_intro', tag: 'SocialMedia' }
+  ]
+};
+
+// ----------------------------------------------------------------
+// PATH A — CASINO
+// ----------------------------------------------------------------
+NODES['casino_intro'] = {
+  type: 'story',
+  icon: '🎰', iconClass: 'icon-casino',
+  location: 'THE GOLDEN RATIO CASINO',
+  title: 'The House Always Wins — But Why?',
+  progress: 22,
+  paragraphs: [
+    'The cab drops you outside a palace of blinking lights. Inside you find hundreds of people hunched over slot machines, some for hours at a time, most losing money. A floor manager named <strong>Viktor</strong> leans over.',
+    '<em>"They know the odds are bad. They know they are probably losing. And they <strong>cannot stop</strong>. You want to know why? It is not greed. It is neuroscience."</em>',
+    'He explains that slot machines use a <strong>variable ratio schedule</strong> — the most powerful reinforcement schedule ever discovered. You win after an unpredictable number of plays. Nobody knows when the next reward comes.'
+  ],
+  conceptLabel: 'SCHEDULES OF REINFORCEMENT',
+  conceptHtml: '<table><tr><th>Schedule</th><th>Reward pattern</th><th>Effect</th></tr><tr><td><strong>Continuous</strong></td><td>Every single time</td><td>Fast learning, fast extinction when stopped</td></tr><tr><td><strong>Fixed Ratio</strong></td><td>Every Nth response (e.g. every 5th press)</td><td>High rate, brief pause after reward</td></tr><tr><td><strong>Variable Ratio</strong></td><td>Unpredictable — 2nd press or 20th</td><td>Highest rate, MOST resistant to extinction</td></tr><tr><td><strong>Fixed Interval</strong></td><td>First response after set time period</td><td>Slow then burst before reward time</td></tr></table>',
+  next: 'casino_quiz1'
+};
+
+NODES['casino_quiz1'] = {
+  type: 'quiz',
+  icon: '🎰', iconClass: 'icon-casino',
+  location: 'THE GOLDEN RATIO CASINO',
+  title: 'Viktor\'s Challenge',
+  progress: 30,
+  question: 'Viktor points to two groups of slot machine players:\n\nGroup 1: machines paid out EVERY single time they played (continuous reinforcement)\nGroup 2: machines paid out RANDOMLY, sometimes after 2 plays, sometimes after 20 (variable ratio)\n\nViktor stops all payouts to both groups. Which group keeps playing longer after the payouts stop?',
+  options: [
+    {
+      text: 'Group 1 — they were more motivated from always winning',
+      correct: false,
+      head: '❌ Flip it.',
+      body: 'Group 1 actually <strong>quits faster</strong>. When you receive a reward every time and then suddenly nothing, the rule is obviously broken and you stop. Group 2 is already used to sometimes not winning — they cannot tell if they just need one more pull. This is the <strong>Partial Reinforcement Extinction Effect</strong>.'
+    },
+    {
+      text: 'Group 2 — unpredictable rewards are much harder to extinguish',
+      correct: true,
+      head: '✅ Correct!',
+      body: 'This is the <strong>Partial Reinforcement Extinction Effect</strong>. Variable reward schedules produce behavior that is extremely resistant to extinction. Group 2 cannot distinguish "just bad luck" from "the game stopped paying" — so they keep going. This is exactly why slot machines are designed the way they are.'
+    },
+    {
+      text: 'Both groups stop at the same rate',
+      correct: false,
+      head: '❌ Not quite.',
+      body: 'The schedule matters enormously. <strong>Group 2</strong> (variable ratio) keeps playing far longer. Because they were already used to not winning every time, they cannot easily tell when the game has truly stopped. Group 1 notices the broken pattern immediately and stops.'
+    }
+  ],
+  next: 'casino_quiz2'
+};
+
+NODES['casino_quiz2'] = {
+  type: 'quiz',
+  icon: '🎰', iconClass: 'icon-casino',
+  location: 'THE GOLDEN RATIO CASINO — BACK OFFICE',
+  title: 'Spot the Schedule',
+  progress: 36,
+  question: 'Viktor shows you three real-world reward systems. Which one uses a VARIABLE RATIO schedule?',
+  options: [
+    {
+      text: 'A coffee loyalty card — get a stamp 10 times, receive one free coffee',
+      correct: false,
+      head: '❌ That is fixed ratio.',
+      body: 'Every 10th stamp equals a reward. The ratio (10) is fixed and <strong>predictable</strong>. Variable ratio means the number of responses needed for a reward keeps changing unpredictably — you never know if the reward is on the next try or 20 tries away.'
+    },
+    {
+      text: 'A Friday paycheck — employees receive extra pay every Friday afternoon',
+      correct: false,
+      head: '❌ That is fixed interval.',
+      body: 'The reward comes at a predictable <strong>time interval</strong> (every Friday) — not after a certain number of responses. Fixed interval schedules create a burst of behavior just before the interval ends, then a pause after the reward.'
+    },
+    {
+      text: 'A mystery scratch card — you might win on your 1st card or your 50th',
+      correct: true,
+      head: '✅ Yes!',
+      body: 'The scratch card is <strong>variable ratio</strong> — you do not know if you will win on card 1 or card 50. Unpredictable timing is the defining feature. This is exactly why loot boxes in video games and slot machines are so compulsive — the unpredictability is the mechanism.'
+    }
+  ],
+  next: 'casino_crossroads'
+};
+
+NODES['casino_crossroads'] = {
+  type: 'choice',
+  icon: '🎰', iconClass: 'icon-casino',
+  location: 'THE GOLDEN RATIO CASINO — EXIT',
+  title: 'One More Case File',
+  progress: 42,
+  paragraphs: [
+    'Viktor waves goodbye. <em>"Now you know why casinos never close. Go see how this plays out somewhere else."</em>',
+    'Dr. Reyes texts you two more locations to visit.'
+  ],
+  choices: [
+    { text: '🏫  Roosevelt Middle School — classroom management and the four operant quadrants', next: 'school_intro', tag: 'School' },
+    { text: '🏥  City General Hospital — token economies and behavior therapy', next: 'hospital_intro', tag: 'Hospital' }
+  ]
+};
+
+// ----------------------------------------------------------------
+// PATH B — GYM
+// ----------------------------------------------------------------
+NODES['gym_intro'] = {
+  type: 'story',
+  icon: '🏋️', iconClass: 'icon-gym',
+  location: 'IRON AND MIND TRAINING CENTER',
+  title: 'Shaping a Champion',
+  progress: 22,
+  paragraphs: [
+    'The gym smells like chalk and determination. Coach <strong>Darnell</strong> is working with a teenage swimmer named <strong>Amara</strong> who has never done a flip turn. Darnell has never once said "just do the whole flip." Instead you have watched him reward each small step:',
+    '1. Celebrate when Amara touches the wall correctly. Then 2. Celebrate when she tucks her chin. Then 3. Celebrate when she rotates halfway. Now 4. Celebrate the full turn.',
+    '<em>"That is called <strong>shaping</strong>,"</em> Darnell says. <em>"You reinforce successive approximations — small steps that get closer and closer to the target behavior. You never ask for the whole thing at once."</em>'
+  ],
+  conceptLabel: 'SHAPING AND SUCCESSIVE APPROXIMATIONS',
+  conceptHtml: '<p class="concept-text"><strong>Shaping</strong> is the process of reinforcing behaviors that come progressively <strong>closer</strong> to a target behavior. Each step that is reinforced is called a <strong>successive approximation</strong>.<br><br>Used in: animal training, sports coaching, physical therapy, music lessons, teaching complex academic skills, and much more.</p>',
+  next: 'gym_quiz1'
+};
+
+NODES['gym_quiz1'] = {
+  type: 'quiz',
+  icon: '🏋️', iconClass: 'icon-gym',
+  location: 'IRON AND MIND TRAINING CENTER',
+  title: 'Darnell\'s Dilemma',
+  progress: 30,
+  question: 'A new athlete named Marcus is learning to deadlift. He has never lifted before. Which approach correctly uses SHAPING to teach him?',
+  options: [
+    {
+      text: 'Show Marcus a video of a professional deadlift so he can copy the form exactly',
+      correct: false,
+      head: '❌ That is observational learning.',
+      body: 'Watching a model and imitating is Bandura\'s observational learning — not shaping. Shaping requires the learner to <strong>perform</strong> successive steps themselves and receive reinforcement for each one. You could combine both approaches, but this answer describes observational learning specifically.'
+    },
+    {
+      text: 'Have Marcus lift a broomstick first, praise correct form, then gradually add weight as form improves over time',
+      correct: true,
+      head: '✅ Perfect.',
+      body: 'Starting with zero weight and celebrating correct form = reinforcing a <strong>successive approximation</strong>. Each step closer to the full lift gets reinforced. That is shaping — it is how all complex behaviors are built piece by piece. Never ask for the whole behavior before the learner is ready.'
+    },
+    {
+      text: 'Tell Marcus the correct technique clearly and ask him to perform a full heavy deadlift immediately',
+      correct: false,
+      head: '❌ That is not shaping.',
+      body: 'Shaping requires reinforcing <strong>small steps</strong> that progressively approach the goal — not jumping straight to the target behavior. Trying the full complex movement before the skill is built usually results in failure, frustration, and sometimes injury.'
+    }
+  ],
+  next: 'gym_quiz2'
+};
+
+NODES['gym_quiz2'] = {
+  type: 'quiz',
+  icon: '🏋️', iconClass: 'icon-gym',
+  location: 'IRON AND MIND — COACHING OFFICE',
+  title: 'Reinforcement or Punishment?',
+  progress: 36,
+  question: 'Darnell describes two coaches at his gym:\n\nCoach A: When an athlete nails the form, she gives a fist bump and says "Yes! That is it!"\nCoach B: When an athlete\'s form breaks down, he makes them do 20 burpees as a consequence\n\nWhat operant techniques are Coach A and Coach B each using?',
+  options: [
+    {
+      text: 'Coach A: negative reinforcement | Coach B: positive punishment',
+      correct: false,
+      head: '❌ Check Coach A.',
+      body: 'Coach A is <strong>adding</strong> something (a fist bump and praise) after correct behavior — that is <strong>positive reinforcement</strong>. Negative reinforcement would involve <strong>removing</strong> something unpleasant to increase behavior, not adding a reward.'
+    },
+    {
+      text: 'Coach A: positive reinforcement | Coach B: positive punishment',
+      correct: true,
+      head: '✅ Exactly.',
+      body: 'Coach A <strong>adds</strong> praise to <strong>increase</strong> good form = <strong>Positive Reinforcement</strong>. Coach B <strong>adds</strong> burpees (something aversive) to <strong>decrease</strong> bad form = <strong>Positive Punishment</strong>. Remember: "positive" in psychology simply means <strong>adding</strong> something — not that it feels pleasant!'
+    },
+    {
+      text: 'Coach A: positive reinforcement | Coach B: negative punishment',
+      correct: false,
+      head: '❌ Check Coach B.',
+      body: 'Negative punishment means <strong>removing</strong> something desirable to decrease behavior (for example taking away practice time). Coach B is <strong>adding</strong> burpees — something unpleasant added after bad form. That is <strong>positive punishment</strong>.'
+    }
+  ],
+  next: 'gym_crossroads'
+};
+
+NODES['gym_crossroads'] = {
+  type: 'choice',
+  icon: '🏋️', iconClass: 'icon-gym',
+  location: 'IRON AND MIND — EXIT',
+  title: 'Next Stop',
+  progress: 42,
+  paragraphs: [
+    'Darnell tosses you a protein bar. <em>"Come back when you are ready to train. For now — go see how behavior science works in other places."</em>'
+  ],
+  choices: [
+    { text: '🏫  Roosevelt Middle School — classroom management and the four operant quadrants', next: 'school_intro', tag: 'School' },
+    { text: '🏥  City General Hospital — token economies and behavior therapy', next: 'hospital_intro', tag: 'Hospital' }
+  ]
+};
+
+// ----------------------------------------------------------------
+// PATH C — SOCIAL MEDIA
+// ----------------------------------------------------------------
+NODES['social_intro'] = {
+  type: 'story',
+  icon: '📱', iconClass: 'icon-social',
+  location: 'NEXUS APP — PRODUCT DESIGN FLOOR',
+  title: 'Designed to Hook',
+  progress: 22,
+  paragraphs: [
+    'The office is all glass and standing desks. A product designer named <strong>Priya</strong> is presenting to her team. A slide on the wall reads: <strong>"How do we get users to open the app more?"</strong>',
+    '<em>"The answer,"</em> she says, <em>"is one hundred years old. Skinner figured it out with pigeons."</em>',
+    'She clicks to a slide showing a graph of pigeon pecking behavior — and right next to it, a near-identical graph of daily app opens.',
+    '<em>"Every notification, every like, every surprise feature — it is operant conditioning. We do not reward users every time. We reward them <strong>unpredictably</strong>."</em>'
+  ],
+  conceptLabel: 'VARIABLE RATIO IN TECH DESIGN',
+  conceptHtml: '<p class="concept-text"><strong>Pull-to-refresh</strong> = lever press. Sometimes you get new content (reward). Sometimes nothing. You keep pulling.<br><br><strong>Notifications</strong> = variable interval. You check your phone constantly because you never know when something interesting arrived.<br><br><strong>Likes on posts</strong> = variable ratio. You post and sometimes get 2 likes, sometimes 200. The unpredictability keeps you posting more.</p>',
+  next: 'social_quiz1'
+};
+
+NODES['social_quiz1'] = {
+  type: 'quiz',
+  icon: '📱', iconClass: 'icon-social',
+  location: 'NEXUS APP — DESIGN FLOOR',
+  title: 'Priya\'s Pop Quiz',
+  progress: 30,
+  question: 'A skeptical engineer says: "We should just guarantee 50 likes per post — users will feel more satisfied and post more."\n\nPriya disagrees. Why would GUARANTEED likes actually reduce posting behavior over time?',
+  options: [
+    {
+      text: 'Because users would expect more than 50 likes and feel disappointed',
+      correct: false,
+      head: '❌ That is about expectations, not operant conditioning.',
+      body: 'While disappointment is real psychology, the operant conditioning explanation is more precise: switching from variable to <strong>continuous reinforcement</strong> actually makes behavior <strong>easier to extinguish</strong>. Once something disrupts the guaranteed likes, behavior drops off fast.'
+    },
+    {
+      text: 'Because continuous reinforcement extinguishes faster than variable reinforcement when the reward pattern changes',
+      correct: true,
+      head: '✅ Yes!',
+      body: 'Guaranteed likes = <strong>continuous reinforcement</strong>. When that breaks down (algorithm changes, fewer followers), behavior extinguishes quickly — users notice the pattern is broken. Variable likes = behavior is resistant to extinction because users cannot tell the difference between "bad luck this post" and "the rules changed."'
+    },
+    {
+      text: 'Because 50 likes is not a large enough reinforcer to maintain posting behavior',
+      correct: false,
+      head: '❌ The size of the reward is not the key issue.',
+      body: 'The <strong>schedule</strong> of the reward matters more than its size. Variable reinforcement creates behavior that is hard to extinguish regardless of reward size. Continuous reinforcement — even with large rewards — extinguishes faster once stopped.'
+    }
+  ],
+  next: 'social_quiz2'
+};
+
+NODES['social_quiz2'] = {
+  type: 'quiz',
+  icon: '📱', iconClass: 'icon-social',
+  location: 'NEXUS APP — ETHICS MEETING',
+  title: 'Which Type of Learning?',
+  progress: 36,
+  question: 'A teenager starts posting videos online. She notices that her favorite influencer gets millions of views using a specific editing style. She copies that style exactly and also starts getting more views.\n\nWhat type of learning best explains why she FIRST adopted that editing style?',
+  options: [
+    {
+      text: 'Operant conditioning — her increased views reinforced the behavior',
+      correct: false,
+      head: '❌ Partially right, but not the best answer.',
+      body: 'Her views increasing is operant conditioning — but the question asks why she adopted the style <strong>in the first place</strong>. That came from <strong>watching the influencer</strong> before she ever posted in that style herself. That is observational learning. Both happened, but observational learning explains the initial adoption.'
+    },
+    {
+      text: 'Classical conditioning — she associated the editing style with success and fame',
+      correct: false,
+      head: '❌ Not quite.',
+      body: 'Classical conditioning creates <strong>automatic involuntary responses</strong> through stimulus pairing — like a sound making you anxious. Here she deliberately observed and chose to imitate a successful behavior. That voluntary imitation of a model is <strong>observational learning</strong> (Bandura).'
+    },
+    {
+      text: 'Observational learning — she watched a successful model and imitated the behavior',
+      correct: true,
+      head: '✅ Correct!',
+      body: '<strong>Observational learning</strong> (Bandura\'s Social Learning Theory) is exactly this: observe a model, see the positive outcome, imitate the behavior. No direct reinforcement of the observer is required at first — just watching. Her own views later reinforced it through operant conditioning, but the learning started with observation.'
+    }
+  ],
+  next: 'social_crossroads'
+};
+
+NODES['social_crossroads'] = {
+  type: 'choice',
+  icon: '📱', iconClass: 'icon-social',
+  location: 'NEXUS APP — LOBBY',
+  title: 'Next Stop',
+  progress: 42,
+  paragraphs: [
+    'Priya hands you a sticker that reads: <em>"I survived the attention economy."</em>',
+    '<em>"Go see how behavior science plays out somewhere more analog."</em>'
+  ],
+  choices: [
+    { text: '🏫  Roosevelt Middle School — classroom management and the four operant quadrants', next: 'school_intro', tag: 'School' },
+    { text: '🏥  City General Hospital — token economies and behavior therapy', next: 'hospital_intro', tag: 'Hospital' }
+  ]
+};
+
+// ----------------------------------------------------------------
+// CONVERGENCE A — SCHOOL
+// ----------------------------------------------------------------
+NODES['school_intro'] = {
+  type: 'story',
+  icon: '🏫', iconClass: 'icon-school',
+  location: 'ROOSEVELT MIDDLE SCHOOL — ROOM 214',
+  title: 'The Four Quadrants, Live',
+  progress: 50,
+  paragraphs: [
+    'Room 214 is organized chaos. Teacher <strong>Ms. Okafor</strong> somehow has 30 seventh-graders running a near-perfect class. You observe from the back corner.',
+    'Every few minutes something happens that makes you reach for your notebook:',
+    '— A student shouts out an answer. Ms. Okafor does not react at all. The shouting gradually slows down.<br>— A student raises her hand. Ms. Okafor lights up: <em>"Excellent instinct, Deja."</em> Hand-raising doubles within the hour.<br>— A student taps his desk repeatedly. Ms. Okafor quietly moves his water bottle away. The tapping stops.<br>— A student talks over classmates. Ms. Okafor assigns a five-minute written reflection. Interrupting nearly disappears.',
+    'You count four completely different operant techniques — all in one classroom, all working.'
+  ],
+  conceptLabel: 'THE FOUR OPERANT QUADRANTS',
+  conceptHtml: '<table><tr><th></th><th>ADD something (+)</th><th>REMOVE something (-)</th></tr><tr><td><strong>Behavior INCREASES<br>(Reinforcement)</strong></td><td><strong>Positive Reinforcement</strong><br>Add reward to increase behavior<br><em>Example: praise for raising hand</em></td><td><strong>Negative Reinforcement</strong><br>Remove aversive to increase behavior<br><em>Example: alarm stops when seatbelt worn</em></td></tr><tr><td><strong>Behavior DECREASES<br>(Punishment)</strong></td><td><strong>Positive Punishment</strong><br>Add aversive to decrease behavior<br><em>Example: written reflection for interrupting</em></td><td><strong>Negative Punishment</strong><br>Remove reward to decrease behavior<br><em>Example: water bottle moved for tapping</em></td></tr></table>',
+  next: 'school_quiz1'
+};
+
+NODES['school_quiz1'] = {
+  type: 'quiz',
+  icon: '🏫', iconClass: 'icon-school',
+  location: 'ROOSEVELT MIDDLE SCHOOL — ROOM 214',
+  title: 'Ms. Okafor\'s Techniques',
+  progress: 57,
+  question: 'Ms. Okafor gives absolutely no reaction when students shout out answers without raising their hand. She just continues as if nothing happened.\n\nIn operant conditioning terms, what technique is she using and why does it reduce shouting over time?',
+  options: [
+    {
+      text: 'Negative punishment — she removes her attention from the shouting student',
+      correct: false,
+      head: '❌ Close, but there is a key distinction.',
+      body: 'Negative punishment involves <strong>actively removing</strong> something the student values — like taking away recess time. Simply not reacting is <strong>extinction</strong> — withholding any reinforcer at all. Nothing is taken away. Reinforcement simply never arrives for the shouting behavior.'
+    },
+    {
+      text: 'Extinction — she withholds all reinforcement so the shouting behavior gradually fades',
+      correct: true,
+      head: '✅ Correct!',
+      body: '<strong>Extinction</strong> means withholding reinforcement that previously maintained a behavior. Students shout out because it used to get them attention — a reinforcer. Ms. Okafor removes that reinforcer completely. Without a payoff, the behavior loses its purpose and fades. Note: extinction often causes a brief burst of the behavior at first (called an <strong>extinction burst</strong>) before it fades.'
+    },
+    {
+      text: 'Positive punishment — ignoring a student feels unpleasant and punishes the behavior',
+      correct: false,
+      head: '❌ Not quite.',
+      body: 'Positive punishment means <strong>adding</strong> something unpleasant after a behavior. Ignoring does not add anything. It is <strong>extinction</strong> — the teacher withholds the reinforcer (attention) that was maintaining the shouting, so the behavior gradually fades away without reinforcement.'
+    }
+  ],
+  next: 'school_quiz2'
+};
+
+NODES['school_quiz2'] = {
+  type: 'quiz',
+  icon: '🏫', iconClass: 'icon-school',
+  location: 'ROOSEVELT MIDDLE SCHOOL — ROOM 214',
+  title: 'Label All Four Quadrants',
+  progress: 64,
+  question: 'Four students. Four situations. Match each to the correct operant conditioning term:\n\n1. Maya finishes her homework and gets extra screen time. Homework completion increases.\n2. Carlos\'s loud car alarm stops beeping the moment he puts on his seatbelt. Seatbelt use increases.\n3. Dani loses her phone for a week after breaking curfew. Curfew-breaking decreases.\n4. Jordan receives detention and extra assignments every time he is caught cheating. Cheating decreases.',
+  options: [
+    {
+      text: '1=Positive Reinforcement, 2=Negative Reinforcement, 3=Negative Punishment, 4=Positive Punishment',
+      correct: true,
+      head: '✅ Perfect — you have nailed all four quadrants!',
+      body: '1. Screen time is <strong>added</strong> and homework <strong>increases</strong> = Positive Reinforcement.<br>2. Alarm is <strong>removed</strong> and seatbelt use <strong>increases</strong> = Negative Reinforcement.<br>3. Phone is <strong>removed</strong> and curfew-breaking <strong>decreases</strong> = Negative Punishment.<br>4. Detention is <strong>added</strong> and cheating <strong>decreases</strong> = Positive Punishment.'
+    },
+    {
+      text: '1=Positive Reinforcement, 2=Positive Punishment, 3=Negative Punishment, 4=Negative Reinforcement',
+      correct: false,
+      head: '❌ Check numbers 2 and 4.',
+      body: 'For number 2: the alarm is being <strong>removed</strong> (negative) and seatbelt use <strong>increases</strong> (reinforcement) = <strong>Negative Reinforcement</strong>. For number 4: detention is being <strong>added</strong> (positive) and cheating <strong>decreases</strong> (punishment) = <strong>Positive Punishment</strong>.'
+    },
+    {
+      text: '1=Negative Reinforcement, 2=Positive Reinforcement, 3=Positive Punishment, 4=Negative Punishment',
+      correct: false,
+      head: '❌ Reset the logic and try again.',
+      body: 'Key rules: "Positive" = ADD something. "Negative" = REMOVE something. "Reinforcement" = behavior increases. "Punishment" = behavior decreases.<br><br>Number 1: screen time is <strong>added</strong> and homework <strong>increases</strong> = <strong>Positive Reinforcement</strong>. Number 2: alarm is <strong>removed</strong> and seatbelt use <strong>increases</strong> = <strong>Negative Reinforcement</strong>.'
+    }
+  ],
+  next: 'school_crossroads'
+};
+
+NODES['school_crossroads'] = {
+  type: 'choice',
+  icon: '🏫', iconClass: 'icon-school',
+  location: 'ROOSEVELT MIDDLE SCHOOL — HALLWAY',
+  title: 'Final Destination',
+  progress: 70,
+  paragraphs: [
+    'Ms. Okafor walks you to the door. <em>"You have seen operant conditioning running an entire classroom. Now go see what happens when it is used intentionally as therapy — or when it breaks down at home."</em>'
+  ],
+  choices: [
+    { text: '🏥  City General Hospital — token economies and behavior therapy', next: 'hospital_intro', tag: 'Hospital' },
+    { text: '🏠  The Rivera Home — parenting, habits, and breaking bad patterns', next: 'home_intro', tag: 'Home' }
+  ]
+};
+
+// ----------------------------------------------------------------
+// CONVERGENCE B — HOSPITAL
+// ----------------------------------------------------------------
+NODES['hospital_intro'] = {
+  type: 'story',
+  icon: '🏥', iconClass: 'icon-hospital',
+  location: 'CITY GENERAL HOSPITAL — BEHAVIORAL HEALTH',
+  title: 'The Token Economy',
+  progress: 50,
+  paragraphs: [
+    'The behavioral health unit is bright and calm. Therapist <strong>Dr. Mbeki</strong> shows you around. Patients earn small plastic chips throughout the day — for taking medication on time, for attending group therapy, for getting out of bed.',
+    'At the end of each day, chips can be traded for things patients actually want: extra TV time, a later lights-out, a phone call home.',
+    '<em>"It is called a <strong>token economy</strong>,"</em> Dr. Mbeki explains. <em>"The chips are a <strong>conditioned reinforcer</strong> — they have no natural value on their own, but they have been paired with real rewards so many times that they work just like real rewards."</em>',
+    'You think about money, grades, points, stars on an app, and badges — all token economies in disguise.'
+  ],
+  conceptLabel: 'TOKEN ECONOMIES AND CONDITIONED REINFORCERS',
+  conceptHtml: '<p class="concept-text"><strong>Token Economy:</strong> A behavior modification system where tokens (chips, stars, points, stamps) are earned for target behaviors and later exchanged for backup reinforcers that have real value.<br><br><strong>Conditioned Reinforcer:</strong> A stimulus with no natural value on its own that has been paired with primary reinforcers so often it gains reinforcing power. Money is the most powerful conditioned reinforcer in human society.</p>',
+  next: 'hospital_quiz1'
+};
+
+NODES['hospital_quiz1'] = {
+  type: 'quiz',
+  icon: '🏥', iconClass: 'icon-hospital',
+  location: 'CITY GENERAL — BEHAVIORAL HEALTH UNIT',
+  title: 'Dr. Mbeki\'s Question',
+  progress: 57,
+  question: 'A patient consistently refuses to attend group therapy sessions. Dr. Mbeki tries a new approach: every time she attends group therapy, he cancels her mandatory 6am wake-up check, which she finds very unpleasant.\n\nHer therapy attendance increases significantly. What operant technique did Dr. Mbeki use?',
+  options: [
+    {
+      text: 'Positive reinforcement — therapy attendance is rewarded with something she enjoys',
+      correct: false,
+      head: '❌ Check the direction.',
+      body: 'Nothing is being <strong>added</strong> here. The 6am check-in — something aversive and unpleasant — is being <strong>removed</strong> when she attends therapy. Removing something unpleasant to increase a behavior = <strong>Negative Reinforcement</strong>.'
+    },
+    {
+      text: 'Negative reinforcement — an unpleasant stimulus is removed to increase therapy attendance',
+      correct: true,
+      head: '✅ Correct!',
+      body: 'The mandatory 6am check-in is aversive. Removing it when she attends therapy = <strong>Negative Reinforcement</strong>. The behavior (therapy attendance) <strong>increases</strong> because it removes something unpleasant. This is the most misunderstood operant concept — <strong>negative reinforcement is NOT punishment</strong>! It increases behavior just like positive reinforcement does.'
+    },
+    {
+      text: 'Negative punishment — the early check-in is taken away to decrease avoidance behavior',
+      correct: false,
+      head: '❌ The outcome direction is wrong.',
+      body: 'Negative punishment removes something <strong>desirable</strong> to <strong>decrease</strong> a behavior. Here something <strong>undesirable</strong> is removed to <strong>increase</strong> therapy attendance. That is <strong>Negative Reinforcement</strong> — removing something bad to make a behavior go up.'
+    }
+  ],
+  next: 'hospital_quiz2'
+};
+
+NODES['hospital_quiz2'] = {
+  type: 'quiz',
+  icon: '🏥', iconClass: 'icon-hospital',
+  location: 'CITY GENERAL — SEMINAR ROOM',
+  title: 'Classical vs. Operant',
+  progress: 64,
+  question: 'A patient has an intense phobia of needles. Whenever she sees a syringe — even a plastic toy one — she immediately feels intense panic and anxiety. She did not choose this response. It just happens automatically.\n\nWhat type of conditioning best explains this phobia?',
+  options: [
+    {
+      text: 'Operant conditioning — she learned that syringes lead to pain and now avoids them',
+      correct: false,
+      head: '❌ Avoidance is operant, but the phobia itself is not.',
+      body: 'The automatic panic <strong>response</strong> to simply seeing a syringe — before any behavior occurs — is a conditioned emotional response. Syringes have been paired with pain enough times that the sight alone triggers panic. That involuntary automatic response is <strong>classical conditioning</strong>.'
+    },
+    {
+      text: 'Classical conditioning — the syringe became associated with pain until it triggers automatic fear on its own',
+      correct: true,
+      head: '✅ Yes!',
+      body: 'This is textbook <strong>classical conditioning</strong>: syringe (originally neutral stimulus) + pain (unconditioned stimulus) = syringe now triggers fear on its own (conditioned response). The patient does not <strong>choose</strong> to feel afraid — the fear response is automatic and involuntary. Operant conditioning involves voluntary behavior; classical conditioning involves automatic responses.'
+    },
+    {
+      text: 'Observational learning — she probably watched someone else react fearfully to a needle',
+      correct: false,
+      head: '❌ Possible, but not the best explanation.',
+      body: 'The key detail is that the response is <strong>automatic and involuntary</strong>. That points to <strong>classical conditioning</strong> — the syringe has been paired with actual pain until it produces a conditioned fear response on its own. Observational learning would apply better if she had primarily learned this from watching others react without ever experiencing a painful injection herself.'
+    }
+  ],
+  next: 'hospital_crossroads'
+};
+
+NODES['hospital_crossroads'] = {
+  type: 'choice',
+  icon: '🏥', iconClass: 'icon-hospital',
+  location: 'CITY GENERAL — ELEVATOR',
+  title: 'One Last Stop',
+  progress: 70,
+  paragraphs: [
+    'Dr. Mbeki shakes your hand. <em>"You understand how these systems work in a clinical setting. Now go see it in the messiest lab of all — a real household."</em>'
+  ],
+  choices: [
+    { text: '🏠  The Rivera Home — parenting, habits, and breaking bad patterns', next: 'home_intro', tag: 'Home' },
+    { text: '⏭  Skip to the Final Debrief with Dr. Reyes', next: 'final_quiz', tag: 'Skipped' }
+  ]
+};
+
+// ----------------------------------------------------------------
+// CONVERGENCE C — HOME
+// ----------------------------------------------------------------
+NODES['home_intro'] = {
+  type: 'story',
+  icon: '🏠', iconClass: 'icon-home',
+  location: 'THE RIVERA HOUSEHOLD — THURSDAY EVENING',
+  title: 'The Messiest Lab',
+  progress: 72,
+  paragraphs: [
+    'You arrive to what can only be described as a live experiment in family dynamics.',
+    '<strong>Marco</strong> (age 9) will not eat his dinner unless it has zero vegetables. The family has tried threats, bribes, hiding peas in pasta, and an elaborate reward chart. Nothing stuck.',
+    'His dad <strong>Luis</strong> explains the timeline: At first Marco left a few veggies on his plate and Dad said nothing. Then Marco left most of his dinner and Dad caved, making a separate plain pasta. Marco learned. Now Marco refuses to touch dinner at all if vegetables are anywhere on the plate.',
+    'Dr. Reyes texts you: <em>"This is a perfect case of accidental reinforcement. Can you spot what went wrong — and how to fix it?"</em>'
+  ],
+  next: 'home_quiz1'
+};
+
+NODES['home_quiz1'] = {
+  type: 'quiz',
+  icon: '🏠', iconClass: 'icon-home',
+  location: 'THE RIVERA HOUSEHOLD',
+  title: 'What Went Wrong?',
+  progress: 78,
+  question: 'Whenever Marco refused to eat his dinner, his dad Luis made him a separate meal with no vegetables. Marco\'s refusal behavior increased dramatically and consistently over the following weeks.\n\nWhat operant process accidentally happened here?',
+  options: [
+    {
+      text: 'Positive punishment — the separate meal punished Marco for refusing dinner',
+      correct: false,
+      head: '❌ Flip the effect.',
+      body: 'Positive punishment would <strong>decrease</strong> the behavior. But Marco\'s refusal <strong>increased</strong> — so whatever happened, it reinforced the behavior. Getting a preferred meal (no vegetables) after refusing = <strong>Positive Reinforcement</strong> of the refusal behavior.'
+    },
+    {
+      text: 'Positive reinforcement — making a preferred separate meal accidentally reinforced the refusal behavior',
+      correct: true,
+      head: '✅ Exactly.',
+      body: 'By making Marco a separate meal every time he refused, Luis accidentally <strong>positively reinforced</strong> the refusal. Marco learned: refuse dinner → get better food. The behavior increased because the consequence was rewarding — even though that was never the intention. This is how many problem behaviors get accidentally trained.'
+    },
+    {
+      text: 'Extinction — Luis was accidentally removing all reinforcement for eating vegetables',
+      correct: false,
+      head: '❌ Not quite.',
+      body: 'Extinction means withholding reinforcement so a behavior fades. Here the refusal behavior <strong>increased</strong> — which means reinforcement was being <strong>added</strong>, not withheld. Getting a preferred meal after refusing is <strong>positive reinforcement</strong> of the refusal behavior.'
+    }
+  ],
+  next: 'home_quiz2'
+};
+
+NODES['home_quiz2'] = {
+  type: 'quiz',
+  icon: '🏠', iconClass: 'icon-home',
+  location: 'THE RIVERA HOUSEHOLD — KITCHEN',
+  title: 'The Fix',
+  progress: 84,
+  question: 'You advise Luis to use SHAPING to gradually get Marco eating vegetables. Which plan correctly applies shaping to this situation?',
+  options: [
+    {
+      text: 'Tell Marco firmly that he must eat all his vegetables before getting any dessert, starting tonight',
+      correct: false,
+      head: '❌ That skips the shaping steps.',
+      body: 'Jumping straight to the full target behavior (eat all vegetables) is too large a leap after Marco has been reinforced for refusing. Shaping requires starting with the <strong>smallest step Marco can currently succeed at</strong> and building from there, one approximation at a time.'
+    },
+    {
+      text: 'Start by praising Marco just for letting a vegetable sit on his plate. Then slowly require touching it, then one bite, then more bites over many meals.',
+      correct: true,
+      head: '✅ That is textbook shaping.',
+      body: 'Reinforce the smallest achievable step first (vegetable on the plate = praise), then gradually raise the bar as each step becomes reliable. Each small success is a <strong>successive approximation</strong> of the target behavior. Never ask for the whole behavior before the learner is ready to give it.'
+    },
+    {
+      text: 'Show Marco videos of other kids enjoying their vegetables so he learns to imitate them',
+      correct: false,
+      head: '❌ That is observational learning.',
+      body: 'Having Marco watch models eat vegetables is Bandura\'s observational learning — potentially useful, but not shaping. Shaping requires Marco to <strong>perform successive steps himself</strong> and receive direct reinforcement for each one. The learning happens through his own behavior and its consequences.'
+    }
+  ],
+  next: 'final_quiz'
+};
+
+// ----------------------------------------------------------------
+// FINAL SYNTHESIS QUIZ
+// ----------------------------------------------------------------
+NODES['final_quiz'] = {
+  type: 'quiz',
+  icon: '🔬', iconClass: 'icon-lab',
+  location: 'HARLOW INSTITUTE — DEBRIEF ROOM',
+  title: 'The Final Test',
+  progress: 90,
+  question: 'Dr. Reyes hands you one last synthesis scenario.\n\nA teenager posts videos online. She gets a burst of likes immediately after some posts, almost nothing after others, and sometimes likes trickle in hours later. The pattern is completely unpredictable. She posts more and more frequently over time.\n\nThree classmates each offer an explanation:\n\nAlex: "The unpredictable likes are a variable ratio schedule reinforcing the posting behavior."\nBrie: "The likes are an unconditioned stimulus that automatically causes her to post more."\nChris: "She is imitating influencers she has seen succeed with frequent posting."\n\nWho is MOST correct about why her posting frequency specifically increased?',
+  options: [
+    {
+      text: 'Alex — variable ratio reinforcement best explains why posting frequency increased',
+      correct: true,
+      head: '✅ Alex is correct.',
+      body: 'The <strong>variable ratio schedule</strong> of likes directly reinforces the act of posting, causing posting frequency to increase — exactly the Partial Reinforcement Extinction Effect you saw at the casino. Brie is wrong — likes are a <strong>conditioned reinforcer</strong>, not an unconditioned stimulus, and they do not cause automatic involuntary responses. Chris describes how she might have learned her style, but does not explain why <strong>frequency</strong> specifically increased.'
+    },
+    {
+      text: 'Brie — the automatic response to receiving likes is classical conditioning',
+      correct: false,
+      head: '❌ Brie has the wrong framework.',
+      body: 'Classical conditioning involves <strong>automatic involuntary responses</strong> to stimuli. Posting is a <strong>voluntary behavior</strong> that increased because of its consequences (likes). That is operant conditioning. Likes are also not an unconditioned stimulus — they are a <strong>conditioned reinforcer</strong> whose value is learned, not built in.'
+    },
+    {
+      text: 'Chris — she learned by watching influencers succeed with frequent posting',
+      correct: false,
+      head: '❌ Chris explains the style, not the frequency.',
+      body: 'Observational learning might explain <strong>how</strong> she learned certain techniques — but it does not explain why posting <strong>frequency</strong> specifically kept increasing over time. The direct operant explanation is the variable ratio of likes reinforcing each new post, making her less able to stop.'
+    }
+  ],
+  next: 'ending'
+};
+
+NODES['ending'] = { type: 'ending' };
+
+// ================================================================
+// RENDER ENGINE
+// ================================================================
+function updateHUD(progress) {
+  document.getElementById('hud-score').textContent = score;
+  document.getElementById('hud-stops').textContent = pathTaken.length;
+  document.getElementById('progress-bar').style.width = (progress || 0) + '%';
+}
+
+function scrollTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function render() {
+  var node = NODES[currentNode];
+  if (!node) { return; }
+  updateHUD(node.progress || 0);
+  scrollTop();
+
+  var app = document.getElementById('app');
+
+  if (node.type === 'intro')   { renderIntro(app); return; }
+  if (node.type === 'ending')  { renderEnding(app); return; }
+  if (node.type === 'story')   { renderStory(app, node); return; }
+  if (node.type === 'choice')  { renderChoice(app, node); return; }
+  if (node.type === 'quiz')    { renderQuiz(app, node); return; }
+}
+
+function goTo(nodeId, tag) {
+  if (tag) pathTaken.push(tag);
+  currentNode = nodeId;
+  render();
+}
+
+// ----------------------------------------------------------------
+function renderIntro(app) {
+  app.innerHTML =
+    '<div class="intro-wrap">' +
+      '<div class="intro-label">AN INTERACTIVE PSYCHOLOGY ADVENTURE</div>' +
+      '<div class="intro-title">Mind Lab</div>' +
+      '<p class="intro-sub">Start in a real research lab. Then follow operant conditioning into casinos, gyms, social media companies, hospitals, classrooms, and living rooms. Every branch teaches something different. Every wrong answer sends you back to try again.</p>' +
+      '<div class="pill-row">' +
+        '<span class="pill pill-a">Operant Conditioning</span>' +
+        '<span class="pill pill-b">Classical Conditioning</span>' +
+        '<span class="pill pill-c">Observational Learning</span>' +
+      '</div>' +
+      '<p class="intro-note">Multiple branching paths &nbsp;·&nbsp; 10-15 minutes &nbsp;·&nbsp; Retry on wrong answers</p>' +
+      '<button class="btn-primary" onclick="goTo(\'lab_arrival\')">Begin the Adventure</button>' +
+    '</div>';
+}
+
+// ----------------------------------------------------------------
+function renderStory(app, node) {
+  var paraHtml = '';
+  for (var i = 0; i < node.paragraphs.length; i++) {
+    paraHtml += '<p class="story-text">' + node.paragraphs[i] + '</p>';
+  }
+
+  var conceptHtml = '';
+  if (node.conceptLabel) {
+    conceptHtml =
+      '<div class="concept-box">' +
+        '<div class="concept-label">' + node.conceptLabel + '</div>' +
+        node.conceptHtml +
+      '</div>';
+  }
+
+  app.innerHTML =
+    '<div class="card">' +
+      '<div class="card-header">' +
+        '<div class="card-icon ' + node.iconClass + '">' + node.icon + '</div>' +
+        '<div>' +
+          '<div class="card-location">' + node.location + '</div>' +
+          '<div class="card-title">' + node.title + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card-body">' +
+        paraHtml +
+        conceptHtml +
+        '<div class="btn-row">' +
+          '<button class="btn-primary" onclick="goTo(\'' + node.next + '\')">Continue &rarr;</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+// ----------------------------------------------------------------
+function renderChoice(app, node) {
+  var paraHtml = '';
+  for (var i = 0; i < node.paragraphs.length; i++) {
+    paraHtml += '<p class="story-text">' + node.paragraphs[i] + '</p>';
+  }
+
+  var choicesHtml = '<div class="choices">';
+  for (var i = 0; i < node.choices.length; i++) {
+    var c = node.choices[i];
+    choicesHtml +=
+      '<button class="choice-btn" onclick="goTo(\'' + c.next + '\',\'' + c.tag + '\')">' +
+        '<span class="choice-arrow">&#9654;</span>' +
+        '<span>' + c.text + '</span>' +
+      '</button>';
+  }
+  choicesHtml += '</div>';
+
+  app.innerHTML =
+    '<div class="card">' +
+      '<div class="card-header">' +
+        '<div class="card-icon ' + node.iconClass + '">' + node.icon + '</div>' +
+        '<div>' +
+          '<div class="card-location">' + node.location + '</div>' +
+          '<div class="card-title">' + node.title + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card-body">' +
+        paraHtml +
+        choicesHtml +
+      '</div>' +
+    '</div>';
+}
+
+// ----------------------------------------------------------------
+function renderQuiz(app, node) {
+  maxScore += 10;
+  quizOptions = node.options;
+  quizNext = node.next;
+
+  var letters = ['A', 'B', 'C', 'D'];
+
+  // Format question — replace \n with <br>
+  var qText = node.question.replace(/\n/g, '<br>');
+
+  var optsHtml = '<div class="quiz-options" id="quiz-opts">';
+  for (var i = 0; i < node.options.length; i++) {
+    optsHtml +=
+      '<button class="quiz-btn" id="opt' + i + '" onclick="answerQuiz(' + i + ')">' +
+        '<span class="quiz-letter">' + letters[i] + '</span>' +
+        '<span>' + node.options[i].text + '</span>' +
+      '</button>';
+  }
+  optsHtml += '</div>';
+
+  app.innerHTML =
+    '<div class="card">' +
+      '<div class="card-header">' +
+        '<div class="card-icon ' + node.iconClass + '">' + node.icon + '</div>' +
+        '<div>' +
+          '<div class="card-location">' + node.location + '</div>' +
+          '<div class="card-title">' + node.title + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<div class="quiz-question">' + qText + '</div>' +
+        optsHtml +
+        '<div class="feedback" id="quiz-fb"></div>' +
+        '<div id="quiz-actions" style="display:none;" class="btn-row">' +
+          '<button class="btn-primary" id="btn-next">Continue &rarr;</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function answerQuiz(idx) {
+  var opt = quizOptions[idx];
+  var correct = opt.correct;
+
+  // Disable all buttons
+  var btns = document.querySelectorAll('.quiz-btn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].disabled = true;
+  }
+
+  var chosen = document.getElementById('opt' + idx);
+  var fb = document.getElementById('quiz-fb');
+  var actions = document.getElementById('quiz-actions');
+  var btnNext = document.getElementById('btn-next');
+
+  if (correct) {
+    chosen.classList.add('correct');
+    score += 10;
+    document.getElementById('hud-score').textContent = score;
+
+    fb.className = 'feedback feedback-correct visible';
+    fb.innerHTML = '<span class="fb-head-correct">' + opt.head + '</span>' + opt.body;
+
+    actions.style.display = 'flex';
+    btnNext.textContent = 'Continue \u2192';
+    btnNext.className = 'btn-primary';
+    btnNext.onclick = function() { goTo(quizNext); };
+
+  } else {
+    chosen.classList.add('wrong');
+    // Reveal correct answer
+    for (var i = 0; i < quizOptions.length; i++) {
+      if (quizOptions[i].correct) {
+        document.getElementById('opt' + i).classList.add('reveal');
+      }
+    }
+    retries++;
+    maxScore -= 10; // Don't penalize score for retry
+
+    fb.className = 'feedback feedback-wrong visible';
+    fb.innerHTML = '<span class="fb-head-wrong">' + opt.head + '</span>' + opt.body;
+
+    actions.style.display = 'flex';
+    btnNext.textContent = '\u21a9 Try again';
+    btnNext.className = 'btn-retry';
+    btnNext.onclick = function() {
+      maxScore += 10;
+      render();
+    };
+  }
+}
+
+// ----------------------------------------------------------------
+function renderEnding(app) {
+  var pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+
+  var grade, emoji, comment;
+  if (pct >= 90) {
+    emoji = '🏆'; grade = 'Behavioral Scientist';
+    comment = 'Outstanding command of all three learning types and every operant quadrant.';
+  } else if (pct >= 70) {
+    emoji = '🎓'; grade = 'Junior Researcher';
+    comment = 'Solid understanding. Review the quadrants one more time and you have it completely.';
+  } else {
+    emoji = '📖'; grade = 'Lab Assistant';
+    comment = 'Good start! These concepts take practice. Try a second path to reinforce your understanding.';
+  }
+
+  var code = 'ML-' + score + '-' + pathTaken.join('').substring(0, 8).toUpperCase();
+
+  var crumbsHtml = '';
+  for (var i = 0; i < pathTaken.length; i++) {
+    crumbsHtml += '<span class="path-crumb">' + pathTaken[i] + '</span>';
+  }
+
+  app.innerHTML =
+    '<div class="card">' +
+      '<div class="ending-top">' +
+        '<div class="ending-emoji">' + emoji + '</div>' +
+        '<div class="ending-title">' + grade + '</div>' +
+        '<div class="ending-sub">' + comment + '</div>' +
+      '</div>' +
+
+      '<div class="score-section">' +
+        '<div class="score-label"><span>Score</span><span>' + score + ' / ' + maxScore + '</span></div>' +
+        '<div class="score-track"><div class="score-fill" id="score-fill"></div></div>' +
+      '</div>' +
+
+      '<div class="stats-grid">' +
+        '<div class="stat-box"><div class="stat-num">' + score + '</div><div class="stat-lbl">Points</div></div>' +
+        '<div class="stat-box"><div class="stat-num">' + pct + '%</div><div class="stat-lbl">Accuracy</div></div>' +
+        '<div class="stat-box"><div class="stat-num">' + pathTaken.length + '</div><div class="stat-lbl">Stops</div></div>' +
+        '<div class="stat-box"><div class="stat-num">' + retries + '</div><div class="stat-lbl">Retries</div></div>' +
+      '</div>' +
+
+      (crumbsHtml ? '<div class="path-row">' + crumbsHtml + '</div>' : '') +
+
+      '<div class="code-box">' +
+        '<p class="code-label">Copy this code and submit it to your instructor to confirm completion:</p>' +
+        '<div class="code-value" title="Click to select">' + code + '</div>' +
+        '<p class="code-hint">Click to select &nbsp;·&nbsp; includes your score and path</p>' +
+      '</div>' +
+
+      '<div class="ending-buttons">' +
+        '<button class="btn-primary" onclick="location.reload()">Try a Different Path</button>' +
+      '</div>' +
+    '</div>';
+
+  // Animate score bar
+  setTimeout(function() {
+    var fill = document.getElementById('score-fill');
+    if (fill) fill.style.width = pct + '%';
+  }, 200);
+}
+
+// ================================================================
+// BOOT
+// ================================================================
+document.addEventListener('DOMContentLoaded', function() {
+  render();
+});
+
+</script>
+</body>
+</html>
